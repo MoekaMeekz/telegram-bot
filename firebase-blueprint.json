@@ -1,0 +1,72 @@
+{
+  "entities": {
+    "Settings": {
+      "title": "Bot Settings",
+      "description": "Global configuration for the Telegram moderation bot",
+      "type": "object",
+      "properties": {
+        "toxicityThreshold": {
+          "type": "number",
+          "description": "The threshold (0-1) above which a message is considered toxic"
+        },
+        "autoBan": {
+          "type": "boolean",
+          "description": "Whether to automatically ban users for severe violations"
+        },
+        "welcomeMessage": {
+          "type": "string",
+          "description": "The message sent to new group members"
+        },
+        "enabled": {
+          "type": "boolean",
+          "description": "Whether the moderation bot is active"
+        }
+      },
+      "required": ["toxicityThreshold", "autoBan", "enabled"]
+    },
+    "LogEntry": {
+      "title": "Moderation Log Entry",
+      "description": "A record of a moderation action taken by the bot",
+      "type": "object",
+      "properties": {
+        "timestamp": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the action occurred"
+        },
+        "userId": {
+          "type": "string",
+          "description": "Telegram user ID of the offender"
+        },
+        "username": {
+          "type": "string",
+          "description": "Telegram username or first name"
+        },
+        "action": {
+          "type": "string",
+          "enum": ["delete", "ban", "warn"],
+          "description": "The action taken"
+        },
+        "reason": {
+          "type": "string",
+          "description": "The reason provided by the AI"
+        },
+        "messageText": {
+          "type": "string",
+          "description": "The content of the moderated message"
+        }
+      },
+      "required": ["timestamp", "userId", "action", "reason", "messageText"]
+    }
+  },
+  "firestore": {
+    "settings/default": {
+      "schema": "Settings",
+      "description": "The default configuration for the bot"
+    },
+    "logs/default/entries/{logId}": {
+      "schema": "LogEntry",
+      "description": "Individual moderation log entries"
+    }
+  }
+}

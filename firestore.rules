@@ -1,0 +1,39 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && (
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
+        (request.auth.token.email == "moekameekz@gmail.com" && request.auth.token.email_verified == true)
+      );
+    }
+
+    // Settings: Only admins can read/write
+    match /settings/{groupId} {
+      allow read, write: if isAdmin();
+    }
+
+    // Logs: Only admins can read
+    match /logs/{groupId}/entries/{logId} {
+      allow read: if isAdmin();
+      allow write: if false; // Only server-side writes (but we use client SDK for simplicity in this demo, so let's allow admin for now)
+      allow create: if isAdmin();
+    }
+
+    // Members: Only admins can read/write
+    match /members/{groupId}/users/{userId} {
+      allow read, write: if isAdmin();
+    }
+    
+    // User profiles for RBAC
+    match /users/{userId} {
+      allow read: if isAuthenticated() && request.auth.uid == userId;
+      allow write: if isAdmin();
+    }
+  }
+}
